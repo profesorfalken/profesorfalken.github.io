@@ -20,19 +20,24 @@ const totalStars = projects.reduce(
   0,
 );
 
-const terminal = `<span class="t-prompt">$</span> <span class="t-cmd">jSensors</span>
+const terminal = `<span class="t-prompt">$</span> <span class="t-cmd">java -jar jSensors-4.0.1*.jar</span>
 <span class="t-dim">Scanning sensors data...</span>
 
-<span class="t-label">CPU</span>   Intel Core i7-3770
-      Package      <span class="t-val">46.0 °C</span>
-      Core #1      <span class="t-val">43.0 °C</span>
-      Core #2      <span class="t-val">45.0 °C</span>
+<span class="t-label">Found CPU component</span> Intel Core i7-3770
+<span class="t-dim">Sensors:</span>
+<span class="t-dim">Temp</span> CPU Core #1: <span class="t-val">46.0 C</span>
+<span class="t-dim">Temp</span> CPU Core #2: <span class="t-val">43.0 C</span>
+<span class="t-dim">Temp</span> CPU Core #3: <span class="t-val">45.0 C</span>
+<span class="t-dim">Temp</span> CPU Core #4: <span class="t-val">45.0 C</span>
+<span class="t-dim">Temp</span> CPU Package: <span class="t-val">46.0 C</span>
 
-<span class="t-label">GPU</span>   AMD Radeon HD 7470
-      Core         <span class="t-val">53.0 °C</span>
+<span class="t-label">Found GPU component</span> AMD Radeon HD 7470
+<span class="t-dim">Sensors:</span>
+<span class="t-dim">Temp</span> GPU Core: <span class="t-val">53.0 C</span>
 
-<span class="t-label">DISK</span>  ST250DM000-1BD141
-      Temperature  <span class="t-val">34.0 °C</span>
+<span class="t-label">Found disk component</span> ST250DM000-1BD141
+<span class="t-dim">Sensors:</span>
+<span class="t-dim">Temp</span> Temperature: <span class="t-val">34.0 C</span>
 
 <span class="t-prompt">$</span> <span class="t-cursor"></span>`;
 
