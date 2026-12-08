@@ -5,24 +5,18 @@ import ProjectCard from "../components/ProjectCard.astro";
 import ReleaseList from "../components/ReleaseList.astro";
 import Icon from "../components/Icon.astro";
 import { SITE } from "../data/site";
-import statsData from "../data/stats.json";
-
-type ProjectStats = { version: string; stars: number; releaseDate: string };
-const stats = statsData.projects as Record<string, ProjectStats>;
+import { getProjectStats } from "../data/stats";
 
 const projects = (await getCollection("projects")).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
 const releases = projects
-  .flatMap((project) => {
-    const projectStats = stats[project.id];
-    return projectStats ? [{ project, stats: projectStats }] : [];
-  })
+  .map((project) => ({ project, stats: getProjectStats(project.id) }))
   .sort((a, b) => b.stats.releaseDate.localeCompare(a.stats.releaseDate));
 
 const totalStars = projects.reduce(
-  (total, project) => total + (stats[project.id]?.stars ?? 0),
+  (total, project) => total + getProjectStats(project.id).stars,
   0,
 );
 
@@ -42,12 +36,14 @@ const terminal = `<span class="t-prompt">$</span> <span class="t-cmd">jSensors</
 
 <span class="t-prompt">$</span> <span class="t-cursor"></span>`;
 
+const siteUrl = new URL("/", Astro.site ?? SITE.url).href;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Javier García Alonso",
   alternateName: "Profesor Falken",
-  url: "https://profesorfalken.github.io/",
+  url: siteUrl,
   jobTitle: "Software Engineer",
   sameAs: [SITE.github, SITE.linkedin],
 };
@@ -60,7 +56,7 @@ const jsonLd = {
         <p class="eyebrow eyebrow--dot">Open source · Maintained in the open</p>
         <h1>Java tools that <em>know your machine.</em></h1>
         <p class="lede">
-          Three focused libraries that expose the real state of a computer —
+          {projects.length} focused libraries that expose the real state of a computer —
           hardware, sensors and processes — through plain Java APIs.
         </p>
         <div class="hero-actions">
@@ -93,7 +89,7 @@ const jsonLd = {
             <span class="terminal-dot"></span>
             <span class="terminal-dot"></span>
             <span class="terminal-title">
-              jSensors {stats["jsensors"]?.version ?? ""} — sample output
+              jSensors {getProjectStats("jsensors").version} — sample output
             </span>
           </div>
           <pre class="terminal-body" aria-hidden="true" set:html={terminal}></pre>
@@ -108,15 +104,15 @@ const jsonLd = {
         <p class="eyebrow">Libraries</p>
         <h2>Small APIs. Deep access.</h2>
         <p>
-          Each project does one thing well, keeps its dependency tree tiny and
-          gives you typed Java objects instead of parsed text. All three are
-          published to Maven Central.
+          Each project does one thing well, keeps its API small and gives you typed
+          Java objects instead of parsed text. All libraries are published to
+          Maven Central.
         </p>
       </div>
 
       <div class="project-grid">
         {projects.map((project) => (
-          <ProjectCard project={project} stats={stats[project.id]!} />
+          <ProjectCard project={project} stats={getProjectStats(project.id)} />
         ))}
       </div>
     </div>
@@ -153,6 +149,7 @@ const jsonLd = {
       <div class="portrait">
         <img
           src="/images/portrait.png"
+          loading="lazy"
           width="196"
           height="167"
           alt="Portrait of Javier García Alonso"
@@ -167,9 +164,8 @@ const jsonLd = {
           libraries that make the machine legible from a JVM.
         </p>
         <p>
-          jSensors, jProcesses and jHardware started as experiments. Today they
-          are maintained in the open, tested across platforms and published to
-          Maven Central, with documentation that is updated alongside the code.
+          The libraries on this site are maintained in the open and published to
+          Maven Central. The full story lives on the About page.
         </p>
         <div class="about-links">
           <a
@@ -206,19 +202,19 @@ const jsonLd = {
           <p class="eyebrow">Contact</p>
           <h2>Bugs, ideas or a hello?</h2>
           <p>
-            The fastest route is a GitHub issue: you get a reproducible answer
-            and the rest of the community can follow along. For everything else,
-            LinkedIn works.
+            The fastest route is a GitHub issue in the repository of the library you
+            are using: you get a public answer and the rest of the community can
+            follow along. For everything else, LinkedIn works.
           </p>
         </div>
         <div class="contact-actions">
           <a
             class="btn btn--primary"
-            href="https://github.com/profesorfalken/jSensors/issues"
+            href={SITE.github}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open an issue
+            Go to GitHub
             <Icon name="arrow-up-right" />
           </a>
           <a

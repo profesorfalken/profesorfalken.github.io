@@ -18,20 +18,28 @@ maven: "https://central.sonatype.com/artifact/com.profesorfalken/jSensors"
 issues: "https://github.com/profesorfalken/jSensors/issues"
 releases: "https://github.com/profesorfalken/jSensors/releases"
 standalone: true
-releaseNote: "A component-oriented model for CPUs, GPUs, disks and every other chip that reports a sensor."
+releaseNote: "Bug fixes for scientific notation, DLL extraction and PowerShell session recovery."
 quickstart: |
   Components components = JSensors.get.components();
 
-  for (Cpu cpu : components.cpus) {
-      System.out.println("Found CPU: " + cpu.name);
+  try {
+      if (components.cpus != null) {
+          for (Cpu cpu : components.cpus) {
+              System.out.println("Found CPU: " + cpu.name);
 
-      for (Temperature temp : cpu.sensors.temperatures) {
-          System.out.println(temp.name + ": " + temp.value + " C");
-      }
+              if (cpu.sensors != null) {
+                  for (Temperature temp : cpu.sensors.temperatures) {
+                      System.out.println(temp.name + ": " + temp.value + " C");
+                  }
 
-      for (Fan fan : cpu.sensors.fans) {
-          System.out.println(fan.name + ": " + fan.value + " RPM");
+                  for (Fan fan : cpu.sensors.fans) {
+                      System.out.println(fan.name + ": " + fan.value + " RPM");
+                  }
+              }
+          }
       }
+  } finally {
+      JSensors.get.close();
   }
 features:
   - "CPU package and per-core temperatures"
@@ -53,6 +61,6 @@ requirements:
 
 ## What it does
 
-jSensors scans the hardware sensors exposed by the operating system and normalises them into Java objects. Components are named after the chip they come from — `coretemp`, `nvme`, `acpitz`, `it8728` — so you always know what you are reading.
+jSensors scans the hardware sensors exposed by the operating system and normalizes them into Java objects. Components are named after the chip they come from — `coretemp`, `nvme`, `acpitz`, `it8728` — so you always know what you are reading.
 
 Chips that do not map to a supported component type, such as batteries, Wi-Fi cards or USB-C power supplies, are returned under `components.others`. No sensor is silently lost.

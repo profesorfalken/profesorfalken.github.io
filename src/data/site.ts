@@ -1,4 +1,5 @@
 export const SITE = {
+  url: "https://profesorfalken.github.io",
   name: "Javier García",
   brand: "Profesor Falken",
   title: "Javier García — Java tools for hardware, sensors and processes",

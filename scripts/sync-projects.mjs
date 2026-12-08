@@ -1,6 +1,14 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rename, writeFile } from "node:fs/promises";
+
+if (process.env.SKIP_SYNC === "1") {
+  console.log("[sync] skipped (SKIP_SYNC=1)");
+  process.exit(0);
+}
 
 const statsPath = new URL("../src/data/stats.json", import.meta.url);
+const tmpPath = new URL("../src/data/stats.json.tmp", import.meta.url);
+const USER_AGENT = "profesorfalken-site";
+const GITHUB_API = "https://api.github.com";
 
 const projects = [
   { id: "jsensors", repo: "jSensors", groupId: "com.profesorfalken", artifactId: "jSensors" },
@@ -8,35 +16,65 @@ const projects = [
   { id: "jhardware", repo: "jHardware", groupId: "org.jhardware", artifactId: "jHardware" },
 ];
 
-const headers = {
-  Accept: "application/vnd.github+json",
-  "User-Agent": "profesorfalken-site",
+function githubHeaders() {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": USER_AGENT,
+  };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+  return headers;
+}
+
+const mavenHeaders = {
+  Accept: "application/xml",
+  "User-Agent": USER_AGENT,
 };
 
-if (process.env.GITHUB_TOKEN) {
-  headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+async function request(url, { headers, asJson = false } = {}) {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        headers,
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (response.status === 429 || response.status >= 500) {
+        const error = new Error(`${response.status} ${response.statusText} (${url})`);
+        error.retryable = true;
+        throw error;
+      }
+      if (!response.ok) {
+        const error = new Error(`${response.status} ${response.statusText} (${url})`);
+        error.retryable = false;
+        throw error;
+      }
+      return asJson ? response.json() : response.text();
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2 && error.retryable !== false) {
+        await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+      } else {
+        break;
+      }
+    }
+  }
+  throw lastError;
 }
 
-async function getText(url) {
-  const response = await fetch(url, { headers });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText} (${url})`);
-  }
-  return response.text();
-}
-
-async function getJson(url) {
-  const response = await fetch(url, { headers });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText} (${url})`);
-  }
-  return response.json();
+async function getGitHubJson(path) {
+  return request(`${GITHUB_API}${path}`, {
+    headers: githubHeaders(),
+    asJson: true,
+  });
 }
 
 async function getMavenVersion(groupId, artifactId) {
   const groupPath = groupId.replaceAll(".", "/");
-  const xml = await getText(
+  const xml = await request(
     `https://repo1.maven.org/maven2/${groupPath}/${artifactId}/maven-metadata.xml`,
+    { headers: mavenHeaders },
   );
   const match =
     xml.match(/<release>([^<]+)<\/release>/) ??
@@ -44,73 +82,94 @@ async function getMavenVersion(groupId, artifactId) {
   return match?.[1]?.trim() ?? null;
 }
 
+function normalizeVersion(tag) {
+  return String(tag ?? "").replace(/^v/, "") || null;
+}
+
+async function getReleaseForVersion(repo, version, latestRelease) {
+  if (latestRelease && normalizeVersion(latestRelease.tag_name) === version) {
+    return latestRelease;
+  }
+  for (const tag of [`v${version}`, version]) {
+    try {
+      return await getGitHubJson(
+        `/repos/profesorfalken/${repo}/releases/tags/${encodeURIComponent(tag)}`,
+      );
+    } catch {
+      // Try the next tag format.
+    }
+  }
+  return null;
+}
+
 async function main() {
   const current = JSON.parse(await readFile(statsPath, "utf8"));
   const next = {
     ...current,
-    checkedAt: new Date().toISOString().slice(0, 10),
     projects: { ...current.projects },
   };
+  let networkOk = false;
 
   for (const project of projects) {
     const previous = current.projects?.[project.id] ?? {};
-    let version = previous.version;
-    let stars = previous.stars;
-    let releaseDate = previous.releaseDate;
-
-    const [maven, repo, release] = await Promise.allSettled([
+    const [maven, repo, latestRelease] = await Promise.allSettled([
       getMavenVersion(project.groupId, project.artifactId),
-      getJson(`https://api.github.com/repos/profesorfalken/${project.repo}`),
-      getJson(
-        `https://api.github.com/repos/profesorfalken/${project.repo}/releases/latest`,
-      ),
+      getGitHubJson(`/repos/profesorfalken/${project.repo}`),
+      getGitHubJson(`/repos/profesorfalken/${project.repo}/releases/latest`),
     ]);
 
+    const mavenVersion = maven.status === "fulfilled" ? maven.value : null;
+    const latest =
+      latestRelease.status === "fulfilled" ? latestRelease.value : null;
     const releaseVersion =
-      release.status === "fulfilled"
-        ? String(release.value?.tag_name ?? "").replace(/^v/, "") || null
-        : null;
+      mavenVersion ?? normalizeVersion(latest?.tag_name) ?? previous.version;
 
-    if (maven.status === "fulfilled" && maven.value) {
-      version = maven.value;
-      if (releaseVersion && releaseVersion !== maven.value) {
-        console.warn(
-          `[sync] ${project.id}: Maven reports ${maven.value} but GitHub released ${releaseVersion}; using Maven`,
-        );
-      }
-    } else {
-      if (releaseVersion) version = releaseVersion;
-      if (maven.status === "rejected") {
-        console.warn(`[sync] ${project.id}: Maven unavailable (${maven.reason.message})`);
-      }
+    if (!releaseVersion) {
+      console.warn(
+        `[sync] ${project.id}: no version found; keeping previous stats`,
+      );
+      continue;
     }
 
-    if (repo.status === "fulfilled") {
-      stars = repo.value.stargazers_count;
-    } else {
-      console.warn(`[sync] ${project.id}: GitHub repo unavailable (${repo.reason.message})`);
+    let release = null;
+    if (latest || mavenVersion) {
+      release = await getReleaseForVersion(
+        project.repo,
+        releaseVersion,
+        latest,
+      ).catch(() => null);
     }
 
-    if (release.status === "fulfilled" && release.value?.published_at) {
-      releaseDate = release.value.published_at.slice(0, 10);
-      if (!version) {
-        version = String(release.value.tag_name ?? "").replace(/^v/, "");
-      }
-    } else if (release.status === "rejected") {
-      console.warn(`[sync] ${project.id}: GitHub release unavailable (${release.reason.message})`);
+    if (maven.status === "fulfilled") networkOk = true;
+    else console.warn(`[sync] ${project.id}: Maven unavailable (${maven.reason.message})`);
+
+    if (repo.status === "fulfilled") networkOk = true;
+    else console.warn(`[sync] ${project.id}: GitHub repo unavailable (${repo.reason.message})`);
+
+    if (latestRelease.status === "fulfilled") networkOk = true;
+    else console.warn(`[sync] ${project.id}: GitHub release unavailable (${latestRelease.reason.message})`);
+
+    if (releaseVersion !== normalizeVersion(latest?.tag_name) && mavenVersion) {
+      console.warn(
+        `[sync] ${project.id}: Maven reports ${mavenVersion} but the latest GitHub release is ${normalizeVersion(latest?.tag_name) ?? "unknown"}; using Maven`,
+      );
     }
 
-    if (!version) {
-      console.warn(`[sync] ${project.id}: no version found, keeping previous value`);
-    }
+    const stars =
+      repo.status === "fulfilled" ? repo.value.stargazers_count : previous.stars;
+    const releaseDate = release?.published_at?.slice(0, 10) ?? previous.releaseDate;
 
-    next.projects[project.id] = { version, stars, releaseDate };
+    next.projects[project.id] = { version: releaseVersion, stars, releaseDate };
     console.log(
-      `[sync] ${project.id}: v${version} · ${stars} stars · ${releaseDate}`,
+      `[sync] ${project.id}: v${releaseVersion} · ${stars} stars · ${releaseDate}`,
     );
   }
 
-  await writeFile(statsPath, `${JSON.stringify(next, null, 2)}\n`);
+  next.checkedAt = networkOk
+    ? new Date().toISOString().slice(0, 10)
+    : current.checkedAt;
+  await writeFile(tmpPath, `${JSON.stringify(next, null, 2)}\n`);
+  await rename(tmpPath, statsPath);
   console.log(`[sync] wrote ${statsPath.pathname}`);
 }
 

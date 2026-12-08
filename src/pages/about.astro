@@ -3,12 +3,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Icon from "../components/Icon.astro";
 import { SITE } from "../data/site";
 
+const siteUrl = new URL("/", Astro.site ?? SITE.url).href;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Javier García Alonso",
   alternateName: "Profesor Falken",
-  url: "https://profesorfalken.github.io/about/",
+  url: new URL("/about/", siteUrl).href,
   jobTitle: "Software Engineer",
   sameAs: [SITE.github, SITE.linkedin],
 };
@@ -103,19 +105,19 @@ const jsonLd = {
           <p class="eyebrow">Contact</p>
           <h2>Bugs, ideas or a hello?</h2>
           <p>
-            The fastest route is a GitHub issue: you get a reproducible answer
-            and the rest of the community can follow along. For everything else,
-            LinkedIn works.
+            The fastest route is a GitHub issue in the repository of the library you
+            are using: you get a public answer and the rest of the community can
+            follow along. For everything else, LinkedIn works.
           </p>
         </div>
         <div class="contact-actions">
           <a
             class="btn btn--primary"
-            href="https://github.com/profesorfalken/jSensors/issues"
+            href={SITE.github}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open an issue
+            Go to GitHub
             <Icon name="arrow-up-right" />
           </a>
           <a

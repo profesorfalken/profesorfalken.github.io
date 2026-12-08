@@ -25,7 +25,7 @@ const {
   bodyClass = "",
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://profesorfalken.github.io");
+const site = Astro.site ?? new URL(SITE.url);
 const canonical = new URL(Astro.url.pathname, site);
 ---
 
@@ -40,24 +40,25 @@ const canonical = new URL(Astro.url.pathname, site);
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex" />}
 
-    <link rel="canonical" href={canonical.href} />
+    {!noindex && <link rel="canonical" href={canonical.href} />}
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Javier García" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0d10" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" type="application/xml" />
 
     <script is:inline>
       (function () {
+        document.documentElement.classList.add("js");
         try {
           var params = new URLSearchParams(window.location.search);
           var requested = params.get("theme");
           var saved = localStorage.getItem("theme");
+          if (saved !== "light" && saved !== "dark") saved = null;
           var theme =
             (requested === "light" || requested === "dark" ? requested : null) ||
             saved ||
@@ -65,13 +66,22 @@ const canonical = new URL(Astro.url.pathname, site);
               ? "light"
               : "dark");
           document.documentElement.dataset.theme = theme;
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute(
+              "content",
+              theme === "light" ? "#f7f4ee" : "#0b0d10",
+            );
+          }
         } catch (error) {
           document.documentElement.dataset.theme = "dark";
+          var fallbackMeta = document.querySelector('meta[name="theme-color"]');
+          if (fallbackMeta) fallbackMeta.setAttribute("content", "#0b0d10");
         }
       })();
     </script>
 
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
   </head>
   <body class={bodyClass || undefined}>
     <a class="skip-link" href="#main">Skip to content</a>

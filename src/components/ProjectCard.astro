@@ -30,9 +30,10 @@ const coordinate = `${data.groupId}:${data.artifactId}:${stats.version}`;
   <p>{data.tagline}</p>
 
   <ul class="project-meta">
-    <li aria-label={`${stats.stars} stars on GitHub`}>
+    <li>
       <Icon name="star" />
       {stats.stars}
+      <span class="sr-only"> GitHub stars</span>
     </li>
     <li>Java {data.java}</li>
     <li>{data.platforms.join(" · ")}</li>

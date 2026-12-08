@@ -5,10 +5,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import Icon from "../../components/Icon.astro";
 import { SITE } from "../../data/site";
-import statsData from "../../data/stats.json";
-
-type ProjectStats = { version: string; stars: number; releaseDate: string };
-const stats = statsData.projects as Record<string, ProjectStats>;
+import { getProjectStats } from "../../data/stats";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -31,7 +28,7 @@ interface Props {
 
 const { project } = Astro.props;
 const { id, data } = project;
-const projectStats = stats[id]!;
+const projectStats = getProjectStats(id);
 const version = projectStats.version;
 const { Content } = await render(project);
 
@@ -52,6 +49,9 @@ const mavenSnippet = `<dependency>
 const gradleSnippet = `implementation '${coordinate}'`;
 const cliSnippet = `java -jar ${jarName}
 java -jar ${jarName} --gui`;
+const downloadLabel = data.standalone
+  ? "Download standalone JAR"
+  : "Download library JAR";
 const releaseDate = new Date(`${projectStats.releaseDate}T00:00:00Z`);
 
 const jsonLd = {
@@ -71,7 +71,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${data.name} — ${data.tagline}`}
+  title={`${data.name} — Java library | Javier García`}
   description={data.description}
   ogType="article"
   jsonLd={jsonLd}
@@ -104,7 +104,7 @@ const jsonLd = {
       <div class="page-actions">
         <a class="btn btn--primary" href={downloadUrl}>
           <Icon name="download" />
-          Download JAR
+          {downloadLabel}
         </a>
         <a
           class="btn btn--ghost"
@@ -141,6 +141,12 @@ const jsonLd = {
         Or with Gradle: <code>{gradleSnippet}</code>
       </p>
       <CodeBlock id={`${id}-java`} label="Java" code={data.quickstart} />
+      {id === "jsensors" && (
+        <p class="code-alt">
+          On Windows, <code>JSensors.get.close()</code> stops the PowerShell
+          process that reads the sensors.
+        </p>
+      )}
 
       <h2 id="features">What you can read</h2>
       <ul class="feature-list">
@@ -205,6 +211,12 @@ const jsonLd = {
             </dd>
           </div>
         </dl>
+        {!data.standalone && (
+          <p class="aside-note">
+            The plain JAR does not bundle its dependencies. Maven or Gradle
+            resolves them.
+          </p>
+        )}
       </div>
 
       <div class="aside-card">
