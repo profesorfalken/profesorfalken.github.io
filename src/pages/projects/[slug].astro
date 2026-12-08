@@ -1,0 +1,273 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Icon from "../../components/Icon.astro";
+import { SITE } from "../../data/site";
+import { getProjectStats } from "../../data/stats";
+
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { id, data } = project;
+const projectStats = getProjectStats(id);
+const version = projectStats.version;
+const { Content } = await render(project);
+
+const projects = await getCollection("projects");
+const others = projects
+  .filter((entry) => entry.id !== id)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const groupPath = data.groupId.replaceAll(".", "/");
+const jarName = `${data.artifactId}-${version}${data.standalone ? "-jar-with-dependencies" : ""}.jar`;
+const downloadUrl = `https://repo1.maven.org/maven2/${groupPath}/${data.artifactId}/${version}/${jarName}`;
+const coordinate = `${data.groupId}:${data.artifactId}:${version}`;
+const mavenSnippet = `<dependency>
+    <groupId>${data.groupId}</groupId>
+    <artifactId>${data.artifactId}</artifactId>
+    <version>${version}</version>
+</dependency>`;
+const gradleSnippet = `implementation '${coordinate}'`;
+const cliSnippet = `java -jar ${jarName}
+java -jar ${jarName} --gui`;
+const downloadLabel = data.standalone
+  ? "Download standalone JAR"
+  : "Download library JAR";
+const releaseDate = new Date(`${projectStats.releaseDate}T00:00:00Z`);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: data.name,
+  description: data.description,
+  codeRepository: data.repo,
+  programmingLanguage: "Java",
+  license: SITE.license,
+  version,
+  author: {
+    "@type": "Person",
+    name: "Javier García Alonso",
+  },
+};
+---
+
+<BaseLayout
+  title={`${data.name} — Java library | Javier García`}
+  description={data.description}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/#projects">Projects</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{data.name}</span>
+      </nav>
+
+      <div class="page-title" data-accent={data.accent}>
+        <span class="project-icon" aria-hidden="true">
+          <Icon name={data.icon} />
+        </span>
+        <h1>{data.name}</h1>
+      </div>
+
+      <p class="page-lede">{data.tagline}</p>
+
+      <div class="page-meta">
+        <span class="chip chip--version">v{version}</span>
+        <span class="chip">Java {data.java}</span>
+        <span class="chip">{data.platforms.join(" · ")}</span>
+        <span class="chip">{data.license}</span>
+        <span class="chip">{projectStats.stars} stars</span>
+      </div>
+
+      <div class="page-actions">
+        <a class="btn btn--primary" href={downloadUrl}>
+          <Icon name="download" />
+          {downloadLabel}
+        </a>
+        <a
+          class="btn btn--ghost"
+          href={data.maven}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Maven Central
+        </a>
+        <a
+          class="btn btn--ghost"
+          href={data.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="github" />
+          GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container project-layout">
+    <article class="prose">
+      <Content />
+
+      <h2 id="quickstart">Quick start</h2>
+      <p>
+        Add the dependency with Maven or Gradle, then use the API from the
+        example below.
+      </p>
+      <CodeBlock id={`${id}-maven`} label="Maven" code={mavenSnippet} />
+      <p class="code-alt">
+        Or with Gradle: <code>{gradleSnippet}</code>
+      </p>
+      <CodeBlock id={`${id}-java`} label="Java" code={data.quickstart} />
+      {id === "jsensors" && (
+        <p class="code-alt">
+          On Windows, <code>JSensors.get.close()</code> stops the PowerShell
+          process that reads the sensors.
+        </p>
+      )}
+
+      <h2 id="features">What you can read</h2>
+      <ul class="feature-list">
+        {data.features.map((feature) => (
+          <li>
+            <Icon name="check" />
+            {feature}
+          </li>
+        ))}
+      </ul>
+
+      {data.standalone && (
+        <>
+          <h2 id="standalone">Run it standalone</h2>
+          <p>
+            The <code>jar-with-dependencies</code> build includes a console
+            scanner and a small GUI, useful to check what the library sees on a
+            new machine.
+          </p>
+          <CodeBlock id={`${id}-cli`} label="Terminal" code={cliSnippet} />
+        </>
+      )}
+
+      <h2 id="release">Release {version}</h2>
+      <p>
+        Published on <time datetime={projectStats.releaseDate}>{dateFormat.format(releaseDate)}</time>.
+        {" "}{data.releaseNote}
+      </p>
+      <p>
+        <a
+          class="text-link"
+          href={data.releases}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Changelog and releases
+          <Icon name="arrow-right" />
+        </a>
+      </p>
+    </article>
+
+    <aside aria-label="Requirements and resources">
+      <div class="aside-card">
+        <h2>Requirements</h2>
+        <dl class="aside-specs">
+          {data.requirements.map((requirement) => (
+            <div>
+              <dt>{requirement.label}</dt>
+              <dd>{requirement.value}</dd>
+            </div>
+          ))}
+          <div>
+            <dt>License</dt>
+            <dd>
+              <a
+                href={SITE.license}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {data.license}
+              </a>
+            </dd>
+          </div>
+        </dl>
+        {!data.standalone && (
+          <p class="aside-note">
+            The plain JAR does not bundle its dependencies. Maven or Gradle
+            resolves them.
+          </p>
+        )}
+      </div>
+
+      <div class="aside-card">
+        <h2>Links</h2>
+        <ul class="aside-links">
+          <li>
+            <a href={data.repo} target="_blank" rel="noopener noreferrer">
+              GitHub repository
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href={data.docs} target="_blank" rel="noopener noreferrer">
+              Javadoc
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href={data.releases} target="_blank" rel="noopener noreferrer">
+              Releases
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href={data.issues} target="_blank" rel="noopener noreferrer">
+              Report an issue
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Keep exploring</p>
+        <h2>Other libraries.</h2>
+      </div>
+      <div class="next-projects">
+        {others.map((other) => (
+          <a class="mini-card" href={`/projects/${other.id}/`}>
+            <span>
+              <strong>{other.data.name}</strong>
+              <span>{other.data.tagline}</span>
+            </span>
+            <Icon name="arrow-right" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

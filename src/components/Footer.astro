@@ -1,0 +1,75 @@
+---
+import { SITE } from "../data/site";
+import Icon from "./Icon.astro";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/">
+          <span class="brand-mark">JG</span>
+          <span class="brand-text">
+            <strong>Javier García</strong>
+            <span>Profesor Falken</span>
+          </span>
+        </a>
+        <p>
+          Open-source Java libraries for hardware, sensors and processes. Built
+          and maintained in the open.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#releases">Releases</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2>Elsewhere</h2>
+        <ul>
+          <li>
+            <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+              GitHub
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href={SITE.mavenSearch} target="_blank" rel="noopener noreferrer">
+              Maven Central
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href="https://javadoc.io/doc/com.profesorfalken/jSensors" target="_blank" rel="noopener noreferrer">
+              Javadoc
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} Javier García Alonso</span>
+      <span>
+        Libraries licensed under{" "}
+        <a href={SITE.license} target="_blank" rel="noopener noreferrer">Apache-2.0</a>
+      </span>
+      <span>Static site · no cookies, no trackers</span>
+    </div>
+  </div>
+</footer>

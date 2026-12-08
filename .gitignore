@@ -1,5 +1,7 @@
-/nbproject/private/
-/nbproject
-/project.properties
-/project.xml
-/.project
+node_modules/
+dist/
+.astro/
+.DS_Store
+npm-debug.log*
+
+src/data/*.tmp

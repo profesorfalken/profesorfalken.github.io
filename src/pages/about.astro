@@ -1,0 +1,135 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import { SITE } from "../data/site";
+
+const siteUrl = new URL("/", Astro.site ?? SITE.url).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Javier García Alonso",
+  alternateName: "Profesor Falken",
+  url: new URL("/about/", siteUrl).href,
+  jobTitle: "Software Engineer",
+  sameAs: [SITE.github, SITE.linkedin],
+};
+---
+
+<BaseLayout
+  title="About — Javier García Alonso"
+  description="Javier García Alonso, software engineer since 2003. Java, the web and open-source tools for hardware, sensors and processes."
+  bodyClass="about-page"
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">About</span>
+      </nav>
+      <h1 class="about-title">About me.</h1>
+      <p class="page-lede">
+        Software engineer since 2003. Java is my main language, the web is my
+        natural habitat and open source is where I keep the tools I wish I had
+        found earlier.
+      </p>
+    </div>
+  </section>
+
+  <div class="container section">
+    <div class="about-grid">
+      <div class="portrait">
+        <img
+          src="/images/portrait.png"
+          width="196"
+          height="167"
+          alt="Portrait of Javier García Alonso"
+        />
+      </div>
+
+      <div class="about-copy">
+        <p class="eyebrow">Javier García Alonso</p>
+        <h2>Making the machine legible from a JVM.</h2>
+        <p>
+          I have been writing software professionally since 2003. I have always
+          loved computers and programming, and I still get the same satisfaction
+          from making the damn stuff work.
+        </p>
+        <p>
+          Java is my main language, the web my ecosystem, and I like to
+          experiment with other languages when a problem asks for it. The
+          libraries on this site started as small experiments to understand the
+          machines I was working with; today they are maintained in the open,
+          tested across platforms and published to Maven Central.
+        </p>
+        <p>
+          Away from the keyboard I write occasionally and try to help other
+          developers in forums. The best way to reach me is a GitHub issue or
+          LinkedIn.
+        </p>
+
+        <div class="about-links">
+          <a
+            class="btn btn--ghost btn--small"
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="github" />
+            GitHub
+          </a>
+          <a
+            class="btn btn--ghost btn--small"
+            href={SITE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+            <Icon name="arrow-up-right" />
+          </a>
+          <a class="btn btn--ghost btn--small" href="/#projects">
+            See the libraries
+            <Icon name="arrow-right" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--soft" id="contact">
+    <div class="container">
+      <div class="contact-card">
+        <div class="contact-copy">
+          <p class="eyebrow">Contact</p>
+          <h2>Bugs, ideas or a hello?</h2>
+          <p>
+            The fastest route is a GitHub issue in the repository of the library you
+            are using: you get a public answer and the rest of the community can
+            follow along. For everything else, LinkedIn works.
+          </p>
+        </div>
+        <div class="contact-actions">
+          <a
+            class="btn btn--primary"
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Go to GitHub
+            <Icon name="arrow-up-right" />
+          </a>
+          <a
+            class="btn btn--ghost"
+            href={SITE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Connect on LinkedIn
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

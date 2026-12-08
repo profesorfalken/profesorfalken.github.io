@@ -1,0 +1,232 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import ReleaseList from "../components/ReleaseList.astro";
+import Icon from "../components/Icon.astro";
+import { SITE } from "../data/site";
+import { getProjectStats } from "../data/stats";
+
+const projects = (await getCollection("projects")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const releases = projects
+  .map((project) => ({ project, stats: getProjectStats(project.id) }))
+  .sort((a, b) => b.stats.releaseDate.localeCompare(a.stats.releaseDate));
+
+const totalStars = projects.reduce(
+  (total, project) => total + getProjectStats(project.id).stars,
+  0,
+);
+
+const terminal = `<span class="t-prompt">$</span> <span class="t-cmd">jSensors</span>
+<span class="t-dim">Scanning sensors data...</span>
+
+<span class="t-label">CPU</span>   Intel Core i7-3770
+      Package      <span class="t-val">46.0 °C</span>
+      Core #1      <span class="t-val">43.0 °C</span>
+      Core #2      <span class="t-val">45.0 °C</span>
+
+<span class="t-label">GPU</span>   AMD Radeon HD 7470
+      Core         <span class="t-val">53.0 °C</span>
+
+<span class="t-label">DISK</span>  ST250DM000-1BD141
+      Temperature  <span class="t-val">34.0 °C</span>
+
+<span class="t-prompt">$</span> <span class="t-cursor"></span>`;
+
+const siteUrl = new URL("/", Astro.site ?? SITE.url).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Javier García Alonso",
+  alternateName: "Profesor Falken",
+  url: siteUrl,
+  jobTitle: "Software Engineer",
+  sameAs: [SITE.github, SITE.linkedin],
+};
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow eyebrow--dot">Open source · Maintained in the open</p>
+        <h1>Java tools that <em>know your machine.</em></h1>
+        <p class="lede">
+          {projects.length} focused libraries that expose the real state of a computer —
+          hardware, sensors and processes — through plain Java APIs.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="#projects">
+            Explore the libraries
+            <Icon name="arrow-right" />
+          </a>
+          <a
+            class="btn btn--ghost"
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="github" />
+            View on GitHub
+          </a>
+        </div>
+        <ul class="hero-meta">
+          <li><strong>{totalStars}</strong> GitHub stars</li>
+          <li><strong>{projects.length}</strong> libraries</li>
+          <li><strong>Apache-2.0</strong></li>
+          <li><strong>Java 8+</strong></li>
+        </ul>
+      </div>
+
+      <div class="terminal-wrap">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <span class="terminal-dot"></span>
+            <span class="terminal-dot"></span>
+            <span class="terminal-dot"></span>
+            <span class="terminal-title">
+              jSensors {getProjectStats("jsensors").version} — sample output
+            </span>
+          </div>
+          <pre class="terminal-body" aria-hidden="true" set:html={terminal}></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Libraries</p>
+        <h2>Small APIs. Deep access.</h2>
+        <p>
+          Each project does one thing well, keeps its API small and gives you typed
+          Java objects instead of parsed text. All libraries are published to
+          Maven Central.
+        </p>
+      </div>
+
+      <div class="project-grid">
+        {projects.map((project) => (
+          <ProjectCard project={project} stats={getProjectStats(project.id)} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="releases">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow">Releases</p>
+          <h2>Recent releases.</h2>
+          <p>
+            The libraries are alive: new versions, Maven Central publishing and
+            documentation that matches the code.
+          </p>
+        </div>
+        <a
+          class="text-link"
+          href="https://github.com/profesorfalken?tab=repositories"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          All repositories
+          <Icon name="arrow-right" />
+        </a>
+      </div>
+
+      <ReleaseList items={releases} />
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="container about-grid">
+      <div class="portrait">
+        <img
+          src="/images/portrait.png"
+          loading="lazy"
+          width="196"
+          height="167"
+          alt="Portrait of Javier García Alonso"
+        />
+      </div>
+      <div class="about-copy">
+        <p class="eyebrow">About</p>
+        <h2>Software engineer since 2003.</h2>
+        <p>
+          Java is my main language and the web is my natural habitat. I build
+          open-source tools that I wish I had found earlier: small, focused
+          libraries that make the machine legible from a JVM.
+        </p>
+        <p>
+          The libraries on this site are maintained in the open and published to
+          Maven Central. The full story lives on the About page.
+        </p>
+        <div class="about-links">
+          <a
+            class="btn btn--ghost btn--small"
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="github" />
+            GitHub
+          </a>
+          <a
+            class="btn btn--ghost btn--small"
+            href={SITE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+            <Icon name="arrow-up-right" />
+          </a>
+          <a class="btn btn--ghost btn--small" href="/about/">
+            More about me
+            <Icon name="arrow-right" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="contact">
+    <div class="container">
+      <div class="contact-card">
+        <div class="contact-copy">
+          <p class="eyebrow">Contact</p>
+          <h2>Bugs, ideas or a hello?</h2>
+          <p>
+            The fastest route is a GitHub issue in the repository of the library you
+            are using: you get a public answer and the rest of the community can
+            follow along. For everything else, LinkedIn works.
+          </p>
+        </div>
+        <div class="contact-actions">
+          <a
+            class="btn btn--primary"
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Go to GitHub
+            <Icon name="arrow-up-right" />
+          </a>
+          <a
+            class="btn btn--ghost"
+            href={SITE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Connect on LinkedIn
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
