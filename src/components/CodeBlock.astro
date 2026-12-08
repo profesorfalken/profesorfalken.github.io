@@ -1,0 +1,22 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  label?: string;
+  code: string;
+}
+
+const { id, label = "Code", code } = Astro.props;
+---
+
+<div class="code-card">
+  <div class="code-head">
+    <span class="code-label">{label}</span>
+    <button class="copy-btn" type="button" data-copy={id} aria-label={`Copy ${label} snippet`}>
+      <Icon name="copy" />
+      <span class="copy-label" aria-live="polite">Copy</span>
+    </button>
+  </div>
+  <pre tabindex="0"><code id={id}>{code}</code></pre>
+</div>

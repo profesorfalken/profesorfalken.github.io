@@ -1,0 +1,50 @@
+---
+interface Props {
+  to: string;
+}
+
+const { to } = Astro.props;
+const site = Astro.site ?? new URL("https://profesorfalken.github.io");
+const canonical = new URL(to, site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="This page moved to a new URL." />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <link rel="canonical" href={canonical.href} />
+    <title>Redirecting…</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+      }
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        place-items: center;
+        background: #0b0d10;
+        color: #eeece5;
+      }
+      main {
+        max-width: 36rem;
+        padding: 2rem;
+        text-align: center;
+      }
+      a {
+        color: #f2b46d;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>This page moved.</p>
+      <p><a href={to}>Continue to {to}</a></p>
+    </main>
+  </body>
+</html>

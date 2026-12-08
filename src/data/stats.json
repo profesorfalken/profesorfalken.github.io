@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-12-08",
+  "projects": {
+    "jsensors": {
+      "version": "4.0.1",
+      "stars": 134,
+      "releaseDate": "2026-12-06"
+    },
+    "jprocesses": {
+      "version": "1.7.0",
+      "stars": 65,
+      "releaseDate": "2026-12-06"
+    },
+    "jhardware": {
+      "version": "1.2.0",
+      "stars": 47,
+      "releaseDate": "2026-12-07"
+    }
+  }
+}

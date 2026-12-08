@@ -1,0 +1,53 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Icon from "./Icon.astro";
+
+interface Stats {
+  version: string;
+  stars: number;
+  releaseDate: string;
+}
+
+interface Item {
+  project: CollectionEntry<"projects">;
+  stats: Stats;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<ul class="release-list">
+  {items.map(({ project, stats }) => {
+    const { data, id } = project;
+    const date = new Date(`${stats.releaseDate}T00:00:00Z`);
+    return (
+      <li>
+        <time datetime={stats.releaseDate}>{dateFormat.format(date)}</time>
+        <div class="release-main">
+          <strong>{data.name}</strong>
+          <span class="release-version">v{stats.version}</span>
+          <p>{data.releaseNote}</p>
+        </div>
+        <a
+          class="release-arrow"
+          href={data.releases}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${data.name} release notes on GitHub`}
+        >
+          <Icon name="arrow-up-right" />
+        </a>
+      </li>
+    );
+  })}
+</ul>
