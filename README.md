@@ -2,8 +2,11 @@
 
 Personal site and project pages for the open-source Java libraries
 [jSensors](https://github.com/profesorfalken/jSensors),
-[jProcesses](https://github.com/profesorfalken/jProcesses) and
-[jHardware](https://github.com/profesorfalken/jHardware).
+[jProcesses](https://github.com/profesorfalken/jProcesses),
+[jHardware](https://github.com/profesorfalken/jHardware),
+[jPowerShell](https://github.com/profesorfalken/jPowerShell) and
+[WMI4Java](https://github.com/profesorfalken/WMI4Java), plus the
+[jUtilsCenter](https://github.com/profesorfalken/jUtilsCenter) desktop app.
 
 Built with **Astro** (static output), CSS and self-hosted fonts. No backend,
 no database, no client framework. Deployed to GitHub Pages with GitHub Actions.
@@ -39,6 +42,7 @@ unavailable it keeps the committed values and the build continues. Use
 | `src/pages/index.astro` | Home: hero, libraries, releases, about and contact |
 | `src/pages/about.astro` | Full about page |
 | `src/pages/projects/[slug].astro` | Project page template |
+| `src/pages/apps/jsutilscenter.astro` | jUtilsCenter desktop app page |
 | `src/pages/404.astro` | 404 page |
 | `src/pages/aboutme/`, `webjhardware/`, `webjprocesses/` | Redirects from the old URLs |
 | `src/components/` | Header, footer, cards, release rows, code blocks and icons |

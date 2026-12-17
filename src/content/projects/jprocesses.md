@@ -19,6 +19,7 @@ maven: "https://central.sonatype.com/artifact/org.jprocesses/jProcesses"
 issues: "https://github.com/profesorfalken/jProcesses/issues"
 releases: "https://github.com/profesorfalken/jProcesses/releases"
 standalone: false
+jarNote: "The plain JAR needs WMI4Java on Windows. Maven or Gradle resolves it."
 releaseNote: "WMI4Java 1.7.0, safer output parsing and serializable process information."
 quickstart: |
   List<ProcessInfo> processes = JProcesses.getProcessList();

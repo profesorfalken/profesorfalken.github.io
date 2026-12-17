@@ -18,7 +18,8 @@ maven: "https://central.sonatype.com/artifact/org.jhardware/jHardware"
 issues: "https://github.com/profesorfalken/jHardware/issues"
 releases: "https://github.com/profesorfalken/jHardware/releases"
 standalone: false
-releaseNote: "Typed models for ten hardware components, aggregate snapshots and a Java 8+ baseline."
+jarNote: "The plain JAR needs WMI4Java, jSensors, jPowerShell and SLF4J."
+releaseNote: "Updated dependencies, Windows network counters and SLF4J 2.x migration."
 quickstart: |
   ProcessorInfo cpu = HardwareInfo.getProcessorInfo();
 

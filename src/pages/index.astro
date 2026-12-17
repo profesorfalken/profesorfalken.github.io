@@ -61,8 +61,8 @@ const jsonLd = {
         <p class="eyebrow eyebrow--dot">Open source · Maintained in the open</p>
         <h1>Java tools that <em>know your machine.</em></h1>
         <p class="lede">
-          {projects.length} focused libraries that expose the real state of a computer —
-          hardware, sensors and processes — through plain Java APIs.
+          {projects.length} focused libraries for hardware, sensors, processes,
+          PowerShell and WMI — all through plain Java APIs.
         </p>
         <div class="hero-actions">
           <a class="btn btn--primary" href="#projects">
@@ -109,9 +109,9 @@ const jsonLd = {
         <p class="eyebrow">Libraries</p>
         <h2>Small APIs. Deep access.</h2>
         <p>
-          Each project does one thing well, keeps its API small and gives you typed
-          Java objects instead of parsed text. All libraries are published to
-          Maven Central.
+          Each project does one thing well, keeps its API small and gives you a
+          focused Java interface to the machine — hardware, sensors, processes,
+          PowerShell and WMI. All libraries are published to Maven Central.
         </p>
       </div>
 
@@ -146,6 +146,48 @@ const jsonLd = {
       </div>
 
       <ReleaseList items={releases} />
+    </div>
+  </section>
+
+  <section class="section" id="app">
+    <div class="container app-showcase">
+      <div class="app-showcase-copy">
+        <p class="eyebrow">Desktop app · JavaFX</p>
+        <h2>Your whole machine, in one window.</h2>
+        <p>
+          jUtilsCenter shows what is using CPU and memory, how much disk space is
+          left, how the network is doing, which processes are open and whether your
+          security settings are in order. No commands, no hidden menus.
+        </p>
+        <div class="app-actions">
+          <a class="btn btn--primary" href="/apps/jsutilscenter/">
+            Explore jUtilsCenter
+            <Icon name="arrow-right" />
+          </a>
+          <a
+            class="btn btn--ghost"
+            href="https://github.com/profesorfalken/jUtilsCenter"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="github" />
+            Source
+          </a>
+        </div>
+        <p class="app-note">JavaFX · JDK 25 · Linux build via GitHub Actions</p>
+      </div>
+      <div>
+        <a class="app-shot" href="/apps/jsutilscenter/">
+          <img
+            src="/images/jsutilscenter-command.png"
+            width="1920"
+            height="1080"
+            loading="lazy"
+            alt="jUtilsCenter desktop app showing its overview dashboard with demo data"
+          />
+        </a>
+        <p class="app-caption">Screenshot with demo data (--mock).</p>
+      </div>
     </div>
   </section>
 

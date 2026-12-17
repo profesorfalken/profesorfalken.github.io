@@ -14,6 +14,8 @@ const projects = [
   { id: "jsensors", repo: "jSensors", groupId: "com.profesorfalken", artifactId: "jSensors" },
   { id: "jprocesses", repo: "jProcesses", groupId: "org.jprocesses", artifactId: "jProcesses" },
   { id: "jhardware", repo: "jHardware", groupId: "org.jhardware", artifactId: "jHardware" },
+  { id: "jpowershell", repo: "jPowerShell", groupId: "com.profesorfalken", artifactId: "jPowerShell" },
+  { id: "wmi4java", repo: "WMI4Java", groupId: "com.profesorfalken", artifactId: "WMI4Java" },
 ];
 
 function githubHeaders() {

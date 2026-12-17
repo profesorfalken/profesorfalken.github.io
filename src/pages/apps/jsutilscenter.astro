@@ -1,0 +1,303 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Icon from "../../components/Icon.astro";
+import { SITE } from "../../data/site";
+
+const repo = "https://github.com/profesorfalken/jUtilsCenter";
+const actionsUrl = `${repo}/actions`;
+const runSnippet = `mvn javafx:run
+./tools/package-linux.sh
+mvn javafx:run -Djavafx.args="--mock"`;
+const linuxRunSnippet = `./jUtilsCenter/bin/jUtilsCenter`;
+const appUrl = new URL("/apps/jsutilscenter/", Astro.site ?? SITE.url).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "jUtilsCenter",
+  description:
+    "A JavaFX desktop app that shows CPU, memory, sensors, disks, network, processes, software and security checks in one window.",
+  url: appUrl,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Linux, Windows, macOS",
+  softwareVersion: "0.1.0",
+  license: SITE.license,
+  codeRepository: repo,
+  author: {
+    "@type": "Person",
+    name: "Javier García Alonso",
+  },
+};
+---
+
+<BaseLayout
+  title="jUtilsCenter — system overview desktop app | Javier García"
+  description="jUtilsCenter is a JavaFX desktop app that shows CPU, memory, sensors, disks, network, processes, software and security checks in one window. Read-only, with a Linux build."
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/#app">Apps</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">jUtilsCenter</span>
+      </nav>
+
+      <div class="page-title" data-accent="amber">
+        <span class="project-icon" aria-hidden="true">
+          <Icon name="desktop" />
+        </span>
+        <h1>jUtilsCenter</h1>
+      </div>
+
+      <p class="page-lede">
+        A desktop app that shows how your computer is doing at a glance: what is
+        using CPU and memory, how much disk space is left, how the network is
+        doing, which processes are open and whether your security settings are in
+        order. No commands, no hidden menus.
+      </p>
+
+      <div class="page-meta">
+        <span class="chip">Desktop app</span>
+        <span class="chip">JavaFX</span>
+        <span class="chip">JDK 25</span>
+        <span class="chip">Linux package</span>
+        <span class="chip">Apache-2.0</span>
+      </div>
+
+      <div class="page-actions">
+        <a
+          class="btn btn--primary"
+          href={actionsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="download" />
+          Download Linux build
+        </a>
+        <a
+          class="btn btn--ghost"
+          href={repo}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="github" />
+          Source on GitHub
+        </a>
+        <a
+          class="btn btn--ghost"
+          href={`${repo}#readme`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          README
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container project-layout">
+    <article class="prose">
+      <div class="screenshot-grid">
+        <figure>
+          <img
+            src="/images/jsutilscenter-command.png"
+            width="1920"
+            height="1080"
+            loading="lazy"
+            alt="jUtilsCenter overview dashboard in the COMMAND theme, with demo data"
+          />
+          <figcaption>COMMAND theme · demo data</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="/images/jsutilscenter-signal.png"
+            width="1920"
+            height="1080"
+            loading="lazy"
+            alt="jUtilsCenter overview dashboard in the SIGNAL theme, with demo data"
+          />
+          <figcaption>SIGNAL theme · demo data</figcaption>
+        </figure>
+      </div>
+
+      <h2 id="overview">What it does</h2>
+      <p>
+        jUtilsCenter gathers the information the jUtils libraries expose into a
+        single JavaFX window: performance, sensors, disks, network, processes,
+        software and security. It runs on your own machine and does not require a
+        command line once it is open.
+      </p>
+      <p>
+        It does not change system settings. The only write action it can perform
+        is closing a process, after confirmation. When a value cannot be read, it
+        shows <code>N/A</code> instead of inventing a number.
+      </p>
+
+      <h2 id="features">What you can see</h2>
+      <ul class="feature-list">
+        <li>
+          <Icon name="check" />
+          Overview with performance, security and data freshness
+        </li>
+        <li>
+          <Icon name="check" />
+          CPU, memory, sensors, temperatures and fans
+        </li>
+        <li>
+          <Icon name="check" />
+          Disk space, read/write speeds and network interfaces
+        </li>
+        <li>
+          <Icon name="check" />
+          Processes with search, top consumers and close after confirmation
+        </li>
+        <li>
+          <Icon name="check" />
+          Operating system, kernel, Java runtime and installed packages
+        </li>
+        <li>
+          <Icon name="check" />
+          Nine read-only security checks with suggestions
+        </li>
+        <li>
+          <Icon name="check" />
+          COMMAND and SIGNAL themes, English and Spanish
+        </li>
+        <li>
+          <Icon name="check" />
+          Privacy mode, diagnostics and a copyable summary
+        </li>
+      </ul>
+
+      <h2 id="download">Download and run</h2>
+      <p>
+        The easiest route is the Linux package produced by the GitHub Actions
+        workflow. Open the latest completed run, download the
+        <code>jUtilsCenter-linux-app-image</code> artifact, unpack it and run:
+      </p>
+      <CodeBlock id="jsutilscenter-linux" label="Terminal" code={linuxRunSnippet} />
+      <p>
+        Windows and macOS can still build from source; the packaged build is
+        Linux-only for now.
+      </p>
+
+      <h2 id="run">Run from source</h2>
+      <p>
+        You need JDK 25 or newer and Maven. These are the three commands from the
+        README:
+      </p>
+      <CodeBlock id="jsutilscenter-run" label="Terminal" code={runSnippet} />
+      <p>
+        The <code>--mock</code> flag is useful to try the interface without
+        touching real hardware. On Linux you need an X11 or XWayland session to
+        see the window.
+      </p>
+
+      <h2 id="themes">Themes and languages</h2>
+      <p>
+        The interface is in English by default, with Spanish available in
+        Settings. Choose between the COMMAND theme (dark with an orange accent)
+        and SIGNAL (a green terminal look); the choice is remembered. A privacy
+        mode hides the machine name, IP addresses, user names and commands.
+      </p>
+
+      <h2 id="status">Status</h2>
+      <p>
+        jUtilsCenter is an early 0.1.0 desktop app and is not published as a Maven
+        artifact. The Linux package comes from GitHub Actions; the screenshots on
+        this page use demo data.
+      </p>
+    </article>
+
+    <aside aria-label="Requirements and resources">
+      <div class="aside-card">
+        <h2>Requirements</h2>
+        <dl class="aside-specs">
+          <div>
+            <dt>Java</dt>
+            <dd>JDK 25 or later</dd>
+          </div>
+          <div>
+            <dt>Build</dt>
+            <dd>Maven</dd>
+          </div>
+          <div>
+            <dt>GUI</dt>
+            <dd>X11 or XWayland on Linux</dd>
+          </div>
+          <div>
+            <dt>Package</dt>
+            <dd>Linux build from Actions</dd>
+          </div>
+          <div>
+            <dt>License</dt>
+            <dd>
+              <a
+                href={SITE.license}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Apache-2.0
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="aside-card">
+        <h2>Links</h2>
+        <ul class="aside-links">
+          <li>
+            <a href={repo} target="_blank" rel="noopener noreferrer">
+              GitHub repository
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href={actionsUrl} target="_blank" rel="noopener noreferrer">
+              GitHub Actions builds
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a
+              href={`${repo}/issues`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Report an issue
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="aside-card">
+        <h2>Built on</h2>
+        <ul class="aside-links">
+          <li>
+            <a href="/projects/jhardware/">
+              jHardware
+              <Icon name="arrow-right" />
+            </a>
+          </li>
+          <li>
+            <a href="/projects/jsensors/">
+              jSensors
+              <Icon name="arrow-right" />
+            </a>
+          </li>
+          <li>
+            <a href="/projects/jprocesses/">
+              jProcesses
+              <Icon name="arrow-right" />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

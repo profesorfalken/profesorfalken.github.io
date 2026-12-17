@@ -9,8 +9,8 @@ const projects = defineCollection({
     tagline: z.string(),
     description: z.string(),
     order: z.number().default(0),
-    accent: z.enum(["mint", "amber", "coral"]),
-    icon: z.enum(["thermometer", "list", "chip"]),
+    accent: z.enum(["mint", "amber", "coral", "sky", "violet"]),
+    icon: z.enum(["thermometer", "list", "chip", "terminal", "windows"]),
     platforms: z.array(z.string()).min(1),
     java: z.string().default("8+"),
     license: z.string().default("Apache-2.0"),
@@ -23,6 +23,7 @@ const projects = defineCollection({
     releases: z.string(),
     standalone: z.boolean().default(false),
     releaseNote: z.string(),
+    jarNote: z.string().optional(),
     quickstart: z.string(),
     features: z.array(z.string()).min(1),
     requirements: z

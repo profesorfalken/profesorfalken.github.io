@@ -211,12 +211,7 @@ const jsonLd = {
             </dd>
           </div>
         </dl>
-        {!data.standalone && (
-          <p class="aside-note">
-            The plain JAR does not bundle its dependencies. Maven or Gradle
-            resolves them.
-          </p>
-        )}
+        {data.jarNote && <p class="aside-note">{data.jarNote}</p>}
       </div>
 
       <div class="aside-card">
